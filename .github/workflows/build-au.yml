@@ -1,0 +1,32 @@
+name: Build JoS Distorsion AU
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and validate AU
+        env:
+          JOS_BUILD_ROOT: ${{ runner.temp }}/jos-build
+        run: |
+          set -o pipefail
+          bash build.command 2>&1 | tee build.log
+      - name: Upload AU
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: JoS-Distorsion-AU
+          path: dist/JoS-Distorsion-AU.zip
+          if-no-files-found: error
+      - name: Upload build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
